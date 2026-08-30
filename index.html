@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <title>මතක් කිරීම් Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .header h1 { color: #667eea; font-size: 26px; margin-bottom: 5px; }
+        .header p { color: #666; font-size: 14px; }
+        
+        .water-tracker {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .water-tracker h2 { font-size: 20px; margin-bottom: 15px; }
+        .water-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .water-count { font-size: 48px; font-weight: bold; }
+        .water-btn {
+            background: white;
+            color: #3498db;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .water-btn:active { transform: scale(0.95); }
+        .water-progress {
+            background: rgba(255,255,255,0.3);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .water-progress-bar {
+            background: white;
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .tab.active { background: #667eea; color: white; }
+        .tab:not(.active) { color: #666; }
+        
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn:active { transform: scale(0.98); }
+        
+        .reminder-list { margin-top: 20px; }
+        .reminder-item {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+        .reminder-item.business { border-left-color: #f39c12; }
+        .reminder-item.water { border-left-color: #3498db; }
+        .reminder-item.food { border-left-color: #e74c3c; }
+        .reminder-item.medicine { border-left-color: #2ecc71; }
+        .reminder-item.personal { border-left-color: #9b59b6; }
+        .reminder-item.work { border-left-color: #1abc9c; }
+        
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .reminder-title { font-size: 17px; font-weight: 600; color: #333; }
+        .reminder-time { font-size: 13px; color: #666; margin-bottom: 5px; }
+        .reminder-category {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .reminder-category.business { background: #f39c12; }
+        .reminder-category.water { background: #3498db; }
+        .reminder-category.food { background: #e74c3c; }
+        .reminder-category.medicine { background: #2ecc71; }
+        .reminder-category.personal { background: #9b59b6; }
+        .reminder-category.work { background: #1abc9c; }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .ad-container {
+            background: #f5f5f5;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        
+        .hidden { display: none; }
+        
+        .install-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        @media (max-width: 600px) {
+            .tab { font-size: 11px; padding: 12px 5px; }
+            .header h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 මතක් කිරීම් Pro</h1>
+            <p>බේ දෛනික ීවිතය පහසු කරගන්න</p>
+            <button id="installBtn" class="install-btn hidden" onclick="installApp()">📱 App එක Install කරන්න</button>
+        </div>
+
+        <div class="water-tracker">
+            <h2>💧 දවසේ ජලය</h2>
+            <div class="water-counter">
+                <div>
+                    <div class="water-count" id="waterCount">0</div>
+                    <div>වීදුරු</div>
+                </div>
+                <button class="water-btn" onclick="addWater()">+ වීදුරුවක්</button>
+            </div>
+            <div class="water-progress">
+                <div class="water-progress-bar" id="waterProgress" style="width: 0%"></div>
+            </div>
+            <p style="margin-top: 10px; font-size: 13px;">ඉලක්කය: 8 වීදුරු</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('add')">➕ අලුත්</div>
+            <div class="tab" onclick="switchTab('list')">📋 ලැයිස්තුව</div>
+            <div class="tab" onclick="switchTab('diary')">📖 දිනපතා</div>
+        </div>
+
+        <div id="addTab" class="content">
+            <div class="form-group">
+                <label>📝 මාතෘකාව</label>
+                <input type="text" id="title" placeholder="උදා: ඖෂධ, රැස්වීම, ව්‍යායාම">
+            </div>
+
+            <div class="form-group">
+                <label>📂 වර්ගය</label>
+                <select id="category">
+                    <option value="business">💼 ව්‍යාපාරික</option>
+                    <option value="water">💧 ජලය</option>
+                    <option value="food">🍽️ ආහාරය</option>
+                    <option value="medicine"> ඖෂධ</option>
+                    <option value="personal">👤 පුද්ගලික</option>
+                    <option value="work"> රැකියාව/අධ්‍යාපනය</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🕐 වේලාව</label>
+                <input type="time" id="time">
+            </div>
+
+            <div class="form-group">
+                <label>🔁 නැවත මතක් කිරීම</label>
+                <select id="repeat">
+                    <option value="once">එක් වරක්</option>
+                    <option value="daily">දිනපතා</option>
+                    <option value="weekly">සතියකට වරක්</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🔔 ශබ්දය</label>
+                <select id="sound">
+                    <option value="default">සාමාන්‍ය ශබ්දය</option>
+                    <option value="gentle">මෘදු ශබ්දය</option>
+                    <option value="urgent">අවධානයට</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label> විස්තර</label>
+                <textarea id="description" rows="3" placeholder="අමතර විස්තර..."></textarea>
+            </div>
+
+            <button class="btn" onclick="addReminder()">✅ මතක් කිරීම එකතු කරන්න</button>
+            
+            <div class="ad-container">
+                <div>
+                    <p>📢 දැන්වීම</p>
+                    <p style="font-size: 12px; margin-top: 5px;">Google AdSense මෙතන පෙන්වයි</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="listTab" class="content hidden">
+            <div id="reminderList" class="reminder-list"></div>
+        </div>
+
+        <div id="diaryTab" class="content hidden">
+            <h3 style="margin-bottom: 15px; color: #667eea;">📖 අද දවසේ සටහන්</h3>
+            <div class="form-group">
+                <textarea id="diaryText" rows="5" placeholder="අද දවස ගැන ඔබේ සටහන..."></textarea>
+            </div>
+            <button class="btn" onclick="saveDiary()">💾 සේව් කරන්න</button>
+            <div id="diaryDisplay" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+        let waterCount = parseInt(localStorage.getItem('waterCount')) || 0;
+        let deferredPrompt;
+        let notificationPermission = false;
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log('Service Worker registered'))
+                .catch(err => console.error('SW registration failed:', err));
+        }
+
+        // Request notification permission
+        if ('Notification' in window) {
+            Notification.requestPermission().then(permission => {
+                notificationPermission = permission === 'granted';
+            });
+        }
+
+        // PWA Install
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').classList.remove('hidden');
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(choiceResult => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('installBtn').classList.add('hidden');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('addTab').classList.add('hidden');
+            document.getElementById('listTab').classList.add('hidden');
+            document.getElementById('diaryTab').classList.add('hidden');
+            
+            if (tab === 'add') {
+                document.getElementById('addTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else if (tab === 'list') {
+                document.getElementById('listTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                renderReminders();
+            } else if (tab === 'diary') {
+                document.getElementById('diaryTab').classList.remove('hidden');
+                document.querySelectorAll('.tab')[2].classList.add('active');
+                loadDiary();
+            }
+        }
+
+        function addWater() {
+            waterCount++;
+            localStorage.setItem('waterCount', waterCount);
+            updateWaterDisplay();
+            
+            if (waterCount >= 8) {
+                showNotification(' අභිනන්දන!', 'ඔබ අද දවසේ ජලය ඉලක්කය සම්පූර්ණ කළා!');
+            }
+        }
+
+        function updateWaterDisplay() {
+            document.getElementById('waterCount').textContent = waterCount;
+            const progress = Math.min((waterCount / 8) * 100, 100);
+            document.getElementById('waterProgress').style.width = progress + '%';
+        }
+
+        function addReminder() {
+            const title = document.getElementById('title').value.trim();
+            const category = document.getElementById('category').value;
+            const time = document.getElementById('time').value;
+            const repeat = document.getElementById('repeat').value;
+            const sound = document.getElementById('sound').value;
+            const description = document.getElementById('description').value.trim();
+
+            if (!title || !time) {
+                alert('⚠️ කරුණාකර මාතෘකාව සහ වේලාව ඇතුළත් කරන්න');
+                return;
+            }
+
+            const reminder = {
+                id: Date.now(),
+                title,
+                category,
+                time,
+                repeat,
+                sound,
+                description,
+                createdAt: new Date().toISOString()
+            };
+
+            reminders.push(reminder);
+            localStorage.setItem('reminders', JSON.stringify(reminders));
+
+            // Schedule notification
+            scheduleNotification(reminder);
+
+            // Clear form
+            document.getElementById('title').value = '';
+            document.getElementById('time').value = '';
+            document.getElementById('description').value = '';
+
+            alert('✅ මතක් කිරීම සාර්ථකව එකතු කරන ලදී!');
+            switchTab('list');
+        }
+
+        function scheduleNotification(reminder) {
+            if ('serviceWorker' in navigator) {
+                const reminderTime = new Date();
+                const [hours, minutes] = reminder.time.split(':');
+                reminderTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+                
+                const delay = reminderTime.getTime() - Date.now();
+                
+                if (delay > 0) {
+                    setTimeout(() => {
+                        showNotification(reminder.title, reminder.description || 'ඔබේ මතක් කිරීමයි!');
+                        if (reminder.repeat === 'daily') {
+                            // Reschedule for next day
+                            reminder.id = Date.now();
+                            scheduleNotification(reminder);
+                        }
+                    }, delay);
+                }
+            }
+        }
+
+        function showNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: body,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90"></text></svg>',
+                    badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔔</text></svg>',
+                    vibrate: [200, 100, 200],
+                    requireInteraction: true
+                });
+            }
+            
+            // Also show in-app alert
+            alert(`🔔 ${title}\n\n${body}`);
+        }
+
+        function deleteReminder(id) {
+            if (confirm('ඔබට මෙය මකා දැමීමට අවශ්යද?')) {
+                reminders = reminders.filter(r => r.id !== id);
+                localStorage.setItem('reminders', JSON.stringify(reminders));
+                renderReminders();
+            }
+        }
+
+        function renderReminders() {
+            const listDiv = document.getElementById('reminderList');
+            
+            if (reminders.length === 0) {
+                listDiv.innerHTML = `
+                    <div style="text-align: center; padding: 40px 20px; color: #999;">
+                        <div style="font-size: 60px; margin-bottom: 15px;"></div>
+                        <h3>තවම මතක් කිරීම් නැත</h3>
+                        <p>අලුත් මතක් කිරීමක් එකතු කරන්න</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryNames = {
+                business: ' ව්‍යාපාරික',
+                water: '💧 ජලය',
+                food: '🍽️ හාරය',
+                medicine: '💊 ඖෂධ',
+                personal: ' පුද්ගලික',
+                work: '💻 රැකියාව/අධ්‍යාපනය'
+            };
+
+            listDiv.innerHTML = reminders.map(r => `
+                <div class="reminder-item ${r.category}">
+                    <div class="reminder-header">
+                        <div class="reminder-title">${r.title}</div>
+                        <button class="delete-btn" onclick="deleteReminder(${r.id})">🗑️</button>
+                    </div>
+                    <div class="reminder-time"> ${r.time} | ${r.repeat === 'daily' ? 'දිනපතා' : r.repeat === 'weekly' ? 'සතියකට වරක්' : 'එක් වරක්'}</div>
+                    <span class="reminder-category ${r.category}">${categoryNames[r.category]}</span>
+                    ${r.description ? `<p style="margin-top:10px;color:#666;font-size:14px;">${r.description}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function saveDiary() {
+            const text = document.getElementById('diaryText').value.trim();
+            if (!text) {
+                alert('කරුණාකර යමක් ලියන්න');
+                return;
+            }
+            
+            const diary = JSON.parse(localStorage.getItem('diary')) || {};
+            const today = new Date().toLocaleDateString('si-LK');
+            diary[today] = text;
+            localStorage.setItem('diary', JSON.stringify(diary));
+            
+            alert('✅ දිනපතා සටහන සේව් කරන ලදී!');
+            document.getElementById('diaryText').value = '';
+            loadDiary();
+        }
+
+        function loadDiary() {
+            const diary = JSON.parse(localStorage.getItem('diary')) || {};
+            const today = new Date().toLocaleDateString('si-LK');
+            const display = document.getElementById('diaryDisplay');
+            
+            if (diary[today]) {
+                display.innerHTML = `
+                    <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin-top: 15px;">
+                        <p style="color: #666; font-size: 13px; margin-bottom: 10px;">📅 ${today}</p>
+                        <p style="color: #333; line-height: 1.6;">${diary[today]}</p>
+                    </div>
+                `;
+            } else {
+                display.innerHTML = '';
+            }
+        }
+
+        // Check reminders every minute
+        setInterval(() => {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            reminders.forEach(r => {
+                if (r.time === currentTime) {
+                    showNotification(`🔔 ${r.title}`, r.description || 'ඔබේ මතක් කිරීමයි!');
+                }
+            });
+        }, 60000);
+
+        // Initialize
+        updateWaterDisplay();
+        
+        // Reset water count at midnight
+        setInterval(() => {
+            const now = new Date();
+            if (now.getHours() === 0 && now.getMinutes() === 0) {
+                waterCount = 0;
+                localStorage.setItem('waterCount', 0);
+                updateWaterDisplay();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
